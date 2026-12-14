@@ -584,6 +584,10 @@ class GUI(object, metaclass=MetaForExceptions):
     def main(self):
         self.root = Tk()
 
+        # Scale Tk default fonts according to GTBURST_SCALING (if set).
+        # The fonts in fontDefinitions are already scaled
+        scaleTkDefaultFonts(self.root)
+
         # Update $auto_path Tcl variable, so tcl will find my custom tcl scripts
         tclPath = os.path.join(self.dataPath, 'tcl_extensions')
         path = os.path.join(tclPath, 'msgcat')

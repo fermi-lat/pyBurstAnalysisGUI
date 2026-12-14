@@ -142,7 +142,8 @@ gtburst [-gui]
        TriggerSelector (HEASARC W3Browse fermigtrig table, optional)
        → GBMdataCollector / LLEdataCollector: FTPS heasarc.gsfc.nasa.gov
            /fermi/data/{gbm|lat}/triggers/<year>/bn<trigger>/current
-       → downloadTransientData: POST to FSSC LATDataQuery.cgi, poll result page,
+       → downloadTransientData: POST to FSSC LATDataQuery.cgi, poll result page
+           (gives up after max(120 s, 3 × the server's estimate)),
            curl -LO https://fermi.gsfc.nasa.gov/FTP/fermi/data/lat/queries/<file>
        → files land in $GTBURST_DATA/bn<trigger>/ → registerDatasets → [Dataset]
   Tasks → Make likelihood analysis
@@ -221,6 +222,7 @@ For each command's purpose, see [commands.md](commands.md).
 | `GTBURST_DATA` | `Configuration` | Download/data directory. Default `~/FermiData`, which is created on first use. |
 | `GTBURST_FTP` | `Configuration` | Archive root. Default `ftps://heasarc.gsfc.nasa.gov/fermi/data`. |
 | `GTBURST_NCPUS` | `Configuration` | Maximum processes for `gtapps_mp`. Default: all CPUs. |
+| `GTBURST_SCALING` | `fontDefinitions` | Multiplies the size of all GUI fonts (the `fontDefinitions` fonts at import, the Tk named fonts via `scaleTkDefaultFonts` in `gtburst.main()`). Sizes are scaled explicitly, not with `tk scaling`, which Xft builds of Tk ignore for fonts. Default `1`. |
 | `GTBURST_TEMPLATE_PATH` | `LikelihoodComponent` | Overrides the directory searched for Galactic and isotropic templates. |
 | `FERMI_DIR`, `INST_DIR`, `GLAST_EXT` | `LikelihoodComponent`, `getDataPath`, `updater` | Locate `refdata/fermi/galdiffuse` and the package data (`$INST_DIR/data/pyBurstAnalysisGUI`). Set by conda activation. See "Runtime environment" in ScienceTools' `docs/architecture/README.md`. |
 | `DIFFUSE_VER` | `LikelihoodComponent` | Old SLAC-internal template layout only. |
