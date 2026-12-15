@@ -214,7 +214,9 @@ class DownloadTransientData(dataCollector):
     
     #Now periodically check if the query is complete
     startTime                   = time.time()
-    timeout                     = 1.5*max(5.0,float(estimatedTimeForTheQuery)) #Seconds
+    #The server estimate is often optimistic (a "5 seconds" query can take
+    #10+ seconds), so allow a generous minimum before giving up
+    timeout                     = max(120.0,3.0*float(estimatedTimeForTheQuery)) #Seconds
     refreshTime                 = 2.0  #Seconds
     #When the query will be completed, the page will contain this string:
     #The state of your query is 2 (Query complete)
@@ -262,16 +264,15 @@ class DownloadTransientData(dataCollector):
         raise GtBurstException(1,"Problems with the download. Check your connection or that you can access https://fermi.gsfc.nasa.gov, then retry.")
       pass
       
-      f                         = open(fakeName)
-      html                      = " ".join(f.readlines())
+      with open(fakeName) as f:
+        html                    = " ".join(f.readlines())
+      os.remove(fakeName)
       status                    = re.findall("The state of your query is ([0-9]+)",html)[0]
       #print("Status = %s" % status)
       if(status=='2'):
         #Get the download link
         links                   = regexpr.findall(html)
         break
-      f.close()
-      os.remove(fakeName)
       urllib.request.urlcleanup()
       time.sleep(refreshTime)
     pass
@@ -311,7 +312,7 @@ class DownloadTransientData(dataCollector):
         pass
       pass
     else:
-      raise GtBurstException(1,"Could not download LAT Standard data")
+      raise GtBurstException(1,"Could not download LAT Standard data: the query %s did not complete within %.0f seconds. Retry later." %(httpAddress,timeout))
     pass
     
     #Rename the files to something neater...
