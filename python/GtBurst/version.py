@@ -1,7 +1,7 @@
-version = "03-01-00"
+version = "03-02-00"
 
 #DO NOT EDIT BY HAND!!
-patch =2
+patch =0
 
 packageName = 'pyBurstAnalysisGUI'
 
