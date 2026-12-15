@@ -1,3 +1,4 @@
+import math
 import os
 
 
@@ -11,7 +12,7 @@ def _getScalingFactor():
         return 1.0
     try:
         factor = float(scaling)
-        if factor <= 0:
+        if not math.isfinite(factor) or factor <= 0:
             raise ValueError
     except ValueError:
         print("WARNING: invalid GTBURST_SCALING=%s (must be a positive number). Ignoring it." % scaling)
