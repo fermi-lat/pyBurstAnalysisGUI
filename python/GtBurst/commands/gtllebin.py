@@ -113,7 +113,7 @@ def run(**kwargs):
     tempTimeBinFile="__tmpBinFileFromCSPEC.txt"
     txt=''
     for i in range(len(_TIME)): txt+='%s\t%s\n' %( _TIME[i],_ENDTIME[i])
-    file(tempTimeBinFile,'w').writelines(txt)
+    with open(tempTimeBinFile,'w') as f: f.write(txt)
     tempTimeBinFile_fits="__tmpBinFileFromCSPEC.fits"
     
 
