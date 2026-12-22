@@ -16,16 +16,6 @@
 import numpy as np
 import logging
 
-try:
-  import numexpr
-except:
-  #Fake class behaving like the numexpr package
-  class _numexpr(object):
-    def evaluate(self,expr):
-      return eval(expr)
-  
-  numexpr = _numexpr()
-
 logging.basicConfig(level=logging.INFO)
 logger                        = logging.getLogger("bayesian_blocks")
 
@@ -108,20 +98,6 @@ def bayesian_blocks(tt, ttstart, ttstop, p0, bkg_integral_distribution=None):
     # This loop has been optimized for speed:
     # * the expression for the fitness function has been rewritten to
     #  avoid multiple log computations, and to avoid power computations
-    # * the use of scipy.weave and numexpr has been evaluated. The latter
-    #  gives a big gain (~40%) if used for the fitness function. No other
-    #  gain is obtained by using it anywhere else
-
-    # Set numexpr precision to low (more than enough for us), which is
-    # faster than high
-    oldaccuracy = numexpr.set_vml_accuracy_mode('low')
-    numexpr.set_num_threads(1)
-    numexpr.set_vml_num_threads(1)
-
-    # Speed tricks: resolve once for all the functions which will be used
-    # in the loop
-    numexpr_evaluate = numexpr.evaluate
-    numexpr_re_evaluate = numexpr.re_evaluate
 
     # Pre-compute this
 
@@ -129,8 +105,7 @@ def bayesian_blocks(tt, ttstart, ttstop, p0, bkg_integral_distribution=None):
 
     for R in range(N):
         br = block_length[R + 1]
-        T_k = block_length[:R + 1] - br  # this looks like it is not used, but it actually is,
-                                         # inside the numexpr expression
+        T_k = block_length[:R + 1] - br
 
         # N_k: number of elements in each block
         # This expression has been simplified for the case of
@@ -142,20 +117,7 @@ def bayesian_blocks(tt, ttstart, ttstop, p0, bkg_integral_distribution=None):
         # where aranges has been pre-computed
 
         # Evaluate fitness function
-        # This is the slowest part, which I'm speeding up by using
-        # numexpr. It provides a ~40% gain in execution speed.
-
-        # The first time we need to "compile" the expression in numexpr,
-        # all the other times we can reuse it
-
-        if R == 0:
-
-            fit_vec = numexpr_evaluate('''N_k * log(N_k/ T_k) ''',
-                                       optimization='aggressive', local_dict={'N_k': N_k, 'T_k': T_k})
-
-        else:
-
-            fit_vec = numexpr_re_evaluate(local_dict={'N_k': N_k, 'T_k': T_k})
+        fit_vec = N_k * np.log(N_k / T_k)
 
         A_R = fit_vec - prior  # type: np.ndarray
 
@@ -165,8 +127,6 @@ def bayesian_blocks(tt, ttstart, ttstop, p0, bkg_integral_distribution=None):
 
         last[R] = i_max
         best[R] = A_R[i_max]
-
-    numexpr.set_vml_accuracy_mode(oldaccuracy)
 
     logger.debug("Done\n")
 

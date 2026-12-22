@@ -73,7 +73,7 @@ in 2014. The version string is `python/GtBurst/version.py`
 | Help text | `fermitools-fhelp` | `fhelp_files/gtburst.txt` describes the GUI only. |
 | External (required) | `tkinter`, `matplotlib` (TkAgg), `numpy`, `scipy`, `astropy` (`io.fits`, `wcs`) | GUI, plotting, fitting and FITS I/O. `scipy` is not listed in the conda run requirements; it arrives transitively (installed in the FT-2.5.1 environment). |
 | External (feature) | `aplpy` | Sky-map and TS-map figures (`gtdotsmap`, `gtdolike` with `showmodelimage`, `fits2png`, `InteractiveFt1Display`). A conda run requirement only `[osx or x86_64]`. |
-| External (optional, guarded) | `uw` (pointlike), `BKGE_interface`, `ROOT`, `emcee`, `threeML`, `numexpr`, `feedparser`/`chardet` | `uw` is needed by `gtconvertxmlmodel` and `dataHandling.convertXML`, which disable themselves without it. `BKGE_interface` is the LAT background estimator (`bkge.active`). `ROOT` is used only on the `test=True` path of the background polynomial fit. None of these ship with the Fermitools. |
+| External (optional, guarded) | `uw` (pointlike), `BKGE_interface`, `ROOT`, `emcee`, `threeML`, `feedparser`/`chardet` | `uw` is needed by `gtconvertxmlmodel` and `dataHandling.convertXML`, which disable themselves without it. `BKGE_interface` is the LAT background estimator (`bkge.active`). `ROOT` is used only on the `test=True` path of the background polynomial fit. None of these ship with the Fermitools. |
 | External (programs) | `curl` | Fetches LAT query results. |
 | External (programs) | `addrmf` (HEASoft) | Optional. Without it, GBM uses `.rsp` instead of time-dependent `.rsp2`, and the GUI shows a warning. |
 | Used by | — | No other package imports `GtBurst` or `gtburst`. |
